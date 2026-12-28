@@ -1,11 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net6.0;net7.0;net48;net8.0</TargetFrameworks>
+    <TargetFrameworks>net6.0;net7.0;net48;net8.0;net9.0;net10.0</TargetFrameworks>
     <AssemblyName>Aurora.Crypt</AssemblyName>
     <RootNamespace>Aurora.Crypt</RootNamespace>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-	<VersionPrefix>1.0.5</VersionPrefix>
+	<VersionPrefix>1.0.6</VersionPrefix>
 	<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 	<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
 	<ImplicitUsings>disable</ImplicitUsings>
@@ -13,7 +13,7 @@
 	<Description>Encryption classes</Description>
 	<Copyright>Nanuit(c) 2022</Copyright>
 	<PackageIcon>nuget.png</PackageIcon>
-	<PackageReleaseNotes>added net7.0 support</PackageReleaseNotes>
+	<PackageReleaseNotes>added net9.0 and net10.0 support</PackageReleaseNotes>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
 	  <Nullable>enable</Nullable>
 	  <LangVersion>latestmajor</LangVersion>
