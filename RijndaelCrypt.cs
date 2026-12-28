@@ -15,9 +15,6 @@ namespace Aurora.Crypt
         /// </summary>
         //internal const string m_AppIndentifier = "B2C1323D-038B-4E8A-A142-BE8C20009A0D";
         #endregion
-        #region Private Members
-        internal static RijndaelManaged AesAlgorithm;
-        #endregion
         #region Encryption
         /// <summary>
         /// Encrypt the given text and give the byte array back as a BASE64 string
@@ -30,10 +27,10 @@ namespace Aurora.Crypt
             if (string.IsNullOrEmpty(text))
                 throw new ArgumentNullException("text");
             byte[] salt = InitSalt();
-            InitRijndael(appIdentifier, salt);
-            var encryptor = AesAlgorithm.CreateEncryptor(AesAlgorithm.Key, AesAlgorithm.IV);
             var msEncrypt = new MemoryStream();
 
+            using (var aesAlgorithm = InitRijndael(appIdentifier, salt))
+            using (var encryptor = aesAlgorithm.CreateEncryptor(aesAlgorithm.Key, aesAlgorithm.IV))
             using (var csEncrypt = new CryptoStream(msEncrypt, encryptor, CryptoStreamMode.Write))
             using (var swEncrypt = new StreamWriter(csEncrypt))
                 swEncrypt.Write(text+ Convert.ToBase64String(salt));
@@ -77,10 +74,9 @@ namespace Aurora.Crypt
             byte[] cipherPlusSalt = Convert.FromBase64String(cipherText);
             byte[] cipher = cipherPlusSalt.Take(cipherPlusSalt.Length - 16).ToArray();
             byte[] salt = cipherPlusSalt.Skip(cipherPlusSalt.Length - 16).ToArray();
-            InitRijndael(appIdentifier, salt);
-            var decryptor = AesAlgorithm.CreateDecryptor(AesAlgorithm.Key, AesAlgorithm.IV);
-            
 
+            using (var aesAlgorithm = InitRijndael(appIdentifier, salt))
+            using (var decryptor = aesAlgorithm.CreateDecryptor(aesAlgorithm.Key, aesAlgorithm.IV))
             using (var msDecrypt = new MemoryStream(cipher))
             using (var csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
             using (var srDecrypt = new StreamReader(csDecrypt))
@@ -94,12 +90,14 @@ namespace Aurora.Crypt
         /// </summary>
         /// <param name="appIdentifier">Application unique identifier</param>
         /// <param name="salt">salt string to be used for key generation</param>
-        private static void InitRijndael(string appIdentifier, byte[] salt)
+        /// <returns>new instance for every call, so that parallel calls do not share the key</returns>
+        private static RijndaelManaged InitRijndael(string appIdentifier, byte[] salt)
         {
             var key = new Rfc2898DeriveBytes(appIdentifier, salt);
-            AesAlgorithm = new RijndaelManaged();
-            AesAlgorithm.Key = key.GetBytes(AesAlgorithm.KeySize / 8);
-            AesAlgorithm.IV = key.GetBytes(AesAlgorithm.BlockSize / 8);
+            var aesAlgorithm = new RijndaelManaged();
+            aesAlgorithm.Key = key.GetBytes(aesAlgorithm.KeySize / 8);
+            aesAlgorithm.IV = key.GetBytes(aesAlgorithm.BlockSize / 8);
+            return (aesAlgorithm);
         }
         /// <summary>
         /// create a salt array

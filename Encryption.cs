@@ -11,9 +11,6 @@ namespace Aurora.Crypt
     /// </summary>
     public class Encryption
     {
-        #region Private Members
-        private static Aes m_AesAlgorithm;
-        #endregion
         #region Encryption
         /// <summary>
         /// Encrypt the given text and give the byte array back as a BASE64 string
@@ -27,8 +24,8 @@ namespace Aurora.Crypt
             if (string.IsNullOrEmpty(text))
                 throw new ArgumentNullException("text");
             byte[] salt = InitSalt();
-            InitAes(key, salt);
-            ICryptoTransform encryptor = m_AesAlgorithm.CreateEncryptor(m_AesAlgorithm.Key, m_AesAlgorithm.IV);
+            using (Aes aesAlgorithm = InitAes(key, salt))
+            using (ICryptoTransform encryptor = aesAlgorithm.CreateEncryptor(aesAlgorithm.Key, aesAlgorithm.IV))
             using (var msEncrypt = new MemoryStream())
             {
                 using (var csEncrypt = new CryptoStream(msEncrypt, encryptor, CryptoStreamMode.Write))
@@ -73,10 +70,8 @@ namespace Aurora.Crypt
             byte[] cipherPlusSalt = Convert.FromBase64String(cipherText);
             byte[] cipher = cipherPlusSalt.Take(cipherPlusSalt.Length - 16).ToArray();
             byte[] salt = cipherPlusSalt.Skip(cipherPlusSalt.Length - 16).ToArray();
-            InitAes(appIdentifier, salt);
-            var decryptor = m_AesAlgorithm.CreateDecryptor(m_AesAlgorithm.Key, m_AesAlgorithm.IV);
-
-
+            using (Aes aesAlgorithm = InitAes(appIdentifier, salt))
+            using (ICryptoTransform decryptor = aesAlgorithm.CreateDecryptor(aesAlgorithm.Key, aesAlgorithm.IV))
             using (var msDecrypt = new MemoryStream(cipher))
             {
                 using (var csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
@@ -93,12 +88,14 @@ namespace Aurora.Crypt
         /// </summary>
         /// <param name="key">Application unique identifier</param>
         /// <param name="salt">salt string to be used for key generation</param>
-        private static void InitAes(string key, byte[] salt)
+        /// <returns>new instance for every call, so that parallel calls do not share the key</returns>
+        private static Aes InitAes(string key, byte[] salt)
         {
             var rfcKey = new Rfc2898DeriveBytes(key, salt);
-            m_AesAlgorithm = Aes.Create();
-            m_AesAlgorithm.Key = rfcKey.GetBytes(m_AesAlgorithm.KeySize / 8);
-            m_AesAlgorithm.IV = rfcKey.GetBytes(m_AesAlgorithm.BlockSize / 8);
+            Aes aesAlgorithm = Aes.Create();
+            aesAlgorithm.Key = rfcKey.GetBytes(aesAlgorithm.KeySize / 8);
+            aesAlgorithm.IV = rfcKey.GetBytes(aesAlgorithm.BlockSize / 8);
+            return (aesAlgorithm);
         }
         /// <summary>
         /// create a salt array
