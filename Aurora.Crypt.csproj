@@ -5,7 +5,7 @@
     <AssemblyName>Aurora.Crypt</AssemblyName>
     <RootNamespace>Aurora.Crypt</RootNamespace>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-	<VersionPrefix>1.0.7</VersionPrefix>
+	<VersionPrefix>1.0.8</VersionPrefix>
 	<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 	<PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
 	<ImplicitUsings>disable</ImplicitUsings>
@@ -13,7 +13,8 @@
 	<Description>Encryption classes</Description>
 	<Copyright>Nanuit(c) 2022</Copyright>
 	<PackageIcon>nuget.png</PackageIcon>
-	<PackageReleaseNotes>fixed wrong keys if text is encrypted or decrypted in parallel, added net9.0 and net10.0 support</PackageReleaseNotes>
+	<PackageReadmeFile>README.md</PackageReadmeFile>
+	<PackageReleaseNotes>documentation in the README</PackageReleaseNotes>
 	  <GenerateDocumentationFile>true</GenerateDocumentationFile>
 	  <Nullable>enable</Nullable>
 	  <LangVersion>latestmajor</LangVersion>
@@ -37,6 +38,7 @@
 		<Codefile Include="RjindaelCrypt.cs" />
 	</ItemGroup>
 	<ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
     <None Include="nuget.png">
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
